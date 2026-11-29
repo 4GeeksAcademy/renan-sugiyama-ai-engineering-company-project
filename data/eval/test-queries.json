@@ -1,0 +1,14 @@
+[
+  {"question": "What are Nexova's three service lines?", "source_document": "service-lines", "section": "Executive and mid-management headhunting"},
+  {"question": "What does executive and mid-management headhunting include?", "source_document": "service-lines", "section": "Executive and mid-management headhunting"},
+  {"question": "What is the minimum contractable support team size?", "source_document": "service-lines", "section": "Customer support team outsourcing"},
+  {"question": "How much does an 8-week training program cost?", "source_document": "pricing-model", "section": "Corporate training"},
+  {"question": "What is the standard fee for executive headhunting?", "source_document": "pricing-model", "section": "Executive headhunting"},
+  {"question": "What happens to the monthly fee when support agents are recruited or leave?", "source_document": "pricing-model", "section": "Customer support outsourcing"},
+  {"question": "How long does an executive profile search usually take?", "source_document": "hiring-process-sla", "section": "Executive profile"},
+  {"question": "How long is the average managerial profile search?", "source_document": "hiring-process-sla", "section": "Managerial profile"},
+  {"question": "What should happen if no qualified executive candidate appears after 4 weeks?", "source_document": "hiring-process-sla", "section": "Executive escalation"},
+  {"question": "Can a prospect receive a discount below the 22% fee?", "source_document": "objection-handling", "section": "22% fee objection"},
+  {"question": "What happens if the candidate shortlist does not work for the client?", "source_document": "objection-handling", "section": "Unsatisfactory shortlist"},
+  {"question": "How should Nexova handle direct competitors in the same selection process?", "source_document": "objection-handling", "section": "Competitor-client objection"}
+]

@@ -5,14 +5,14 @@
 #   kill $(lsof -ti :8001)    # inventory-api
 #   kill $(lsof -ti :5173)    # inventory-manager
 # Ports: telemetry 8000, inventory 8001, dashboard-aggregator 8002, auth 8003,
-#        incident 8004, reporting 8005, website 3000, dashboard 3001,
-#        inventory UI 5173, incident UI 5174
+#        incident 8004, reporting 8005, knowledge 8006, website 3000,
+#        dashboard 3001, knowledge UI 3002, inventory UI 5173, incident UI 5174
 #
 # Free all ports after a crash or closed terminal:
-#   kill $(lsof -ti :8000,:8001,:8002,:8003,:8004,:8005,:3000,:3001,:5173,:5174)
+#   kill $(lsof -ti :8000,:8001,:8002,:8003,:8004,:8005,:8006,:3000,:3001,:3002,:5173,:5174)
 
-# To stop the databse (docker-compose) run the following command:
-# docker compose --env-file .env.telemetry stop telemetry-postgres
+# To stop the databases (docker-compose) run:
+# docker compose --env-file .env.telemetry stop qdrant telemetry-postgres
 set -u
 cd "$(dirname "$0")"
 
@@ -28,6 +28,12 @@ fi
 
 if ! docker info >/dev/null 2>&1; then
   echo "Docker is not available. Start Docker Desktop and try again." >&2
+  exit 1
+fi
+
+echo "Starting local Qdrant (it will keep running after Ctrl+C)..."
+if ! docker compose --env-file .env.telemetry up -d --wait qdrant; then
+  echo "Qdrant startup failed; backend and UI processes were not started." >&2
   exit 1
 fi
 
@@ -124,6 +130,15 @@ fi
 
 export AUTH_API_URL="${AUTH_API_URL:-http://127.0.0.1:8003}"
 export REPORTING_API_URL="${REPORTING_API_URL:-http://127.0.0.1:8005}"
+export KNOWLEDGE_API_URL="${KNOWLEDGE_API_URL:-http://127.0.0.1:8006}"
+export NEXT_PUBLIC_KNOWLEDGE_API_URL="${NEXT_PUBLIC_KNOWLEDGE_API_URL:-$KNOWLEDGE_API_URL}"
+export PYTHONPATH="${PWD}${PYTHONPATH:+:$PYTHONPATH}"
+
+echo "Indexing Nexova knowledge base..."
+if ! python -c "from data.process.rag import setup; setup()"; then
+  echo "Knowledge base indexing failed; all backend and UI processes were not started." >&2
+  exit 1
+fi
 
 if [ -z "${REPORTING_DATABASE_URL:-}" ]; then
   echo "REPORTING_DATABASE_URL is unset; Reporting API will start, but KPI routes will be unavailable." >&2
@@ -152,10 +167,12 @@ run dashboard-api  python -m uvicorn main:app --app-dir services/dashboard-aggre
 run auth-api       python -m uvicorn app.main:app --app-dir services/auth-api --reload --reload-dir services/auth-api --port 8003
 run incident-api   python -m uvicorn app.main:app --app-dir services/incident-api --reload --reload-dir services/incident-api --port 8004
 run reporting-api  python -m uvicorn services.reporting.app.asgi:app --reload --reload-dir services/reporting --reload-dir data/pipelines --port 8005
+run knowledge-api  python -m uvicorn main:app --app-dir services/knowledge-api --reload --reload-dir services/knowledge-api --reload-dir data --port 8006
 
 # Frontends (run `npm install` in each project once beforehand)
 run website            npm --prefix uis/website run dev # --port 3000
 run dashboard          npm --prefix uis/backoffice/dashboard run dev # --port 3001
+run knowledge-assistant npm --prefix uis/backoffice/knowledge-assistant run dev
 run inventory-manager  npm --prefix uis/backoffice/inventory-manager run dev -- --port 5173
 run incident-manager   npm --prefix uis/backoffice/incident-manager run dev -- --port 5174
 
